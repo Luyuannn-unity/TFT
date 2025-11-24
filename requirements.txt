@@ -1,0 +1,15 @@
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+
+torch>=2.1
+tqdm>=4.65
+pyyaml>=6.0
+
+scikit-learn>=0.22
+tensorflow-probability>=0.8.0
+wget>=3.2
+pyunpack>=0.1.2
+patool>=1.12
+ipdb
+tensorflow

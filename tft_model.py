@@ -273,8 +273,8 @@ class TFT(nn.Module):
 
         self.output_layer = TimeDistributed(nn.Linear(self.hidden_size, self.num_quantiles), batch_first=True)
         
-    def init_hidden(self):
-        return torch.zeros(self.lstm_layers, self.batch_size, self.hidden_size, device=self.device)
+    def init_hidden(self, x):
+        return torch.zeros(self.lstm_layers, x.size(1), self.hidden_size, device=self.device)
         
     def apply_embedding(self, x, static_embedding, apply_masking):
         ###x should have dimensions (batch_size, timesteps, input_size)
@@ -314,7 +314,7 @@ class TFT(nn.Module):
     def encode(self, x, hidden=None):
     
         if hidden is None:
-            hidden = self.init_hidden()
+            hidden = self.init_hidden(x)
             
         output, (hidden, cell) = self.lstm_encoder(x, (hidden, hidden))
         
@@ -323,7 +323,7 @@ class TFT(nn.Module):
     def decode(self, x, hidden=None):
         
         if hidden is None:
-            hidden = self.init_hidden()
+            hidden = self.init_hidden(x)
             
         output, (hidden, cell) = self.lstm_decoder(x, (hidden,hidden))
         
@@ -388,7 +388,9 @@ class TFT(nn.Module):
 
         #Final output layers
         output = self.pre_output_norm(output)
-        output = self.output_layer(output.view(self.batch_size, -1, self.hidden_size))
+
+        B = x['inputs'].size(0)
+        output = self.output_layer(output.view(B, -1, self.hidden_size))
         
         
         return  output,encoder_output, decoder_output, attn_output, attn_output_weights, encoder_sparse_weights, decoder_sparse_weights
